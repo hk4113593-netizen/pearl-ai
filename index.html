@@ -1,0 +1,100 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PEARL AI | HASSAN TRADERS</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#06111f;color:#e5f7ff;
+ font-family:Arial,sans-serif;min-height:100vh;
+ display:flex;flex-direction:column;
+}
+header{
+ padding:18px;background:#0b2035;
+ color:#00e5ff;text-align:center;
+ font-size:22px;font-weight:bold;
+ border-bottom:1px solid #00e5ff;
+}
+#orb{
+ width:150px;height:150px;border-radius:50%;
+ margin:30px auto;
+ background:radial-gradient(circle,#dffaff,#00bfff,#06406d);
+ box-shadow:0 0 35px #00bfff;
+ animation:pulse 2s infinite alternate;
+}
+@keyframes pulse{to{transform:scale(1.08);box-shadow:0 0 60px #00e5ff}}
+#log{
+ flex:1;overflow:auto;margin:10px;padding:12px;
+ min-height:220px;max-height:50vh;
+ border:1px solid #164b65;border-radius:12px;
+ background:#091a2b;
+}
+.msg{padding:12px;margin:8px 0;border-radius:10px;white-space:pre-wrap;line-height:1.5}
+.user{background:#123b50;color:#a9f5ff}
+.ai{background:#102a3d;color:white}
+.bar{display:flex;gap:8px;padding:12px}
+input{
+ flex:1;min-width:0;padding:14px;
+ border-radius:25px;border:1px solid #00cfff;
+ background:#0a2031;color:white;font-size:16px;
+}
+button{
+ padding:12px 17px;border:0;border-radius:25px;
+ background:#00cfff;color:#00121f;font-weight:bold;
+}
+</style>
+</head>
+<body>
+<header>✦ PEARL AI ✦<br>
+<small>HASSAN TRADERS BUSINESS MANAGER</small></header>
+<div id="orb"></div>
+<div id="log">
+<div class="msg ai">Assalamualaikum! I am PEARL AI. How can I help your business today?</div>
+</div>
+<div class="bar">
+<input id="message" placeholder="Ask PEARL AI...">
+<button onclick="sendMessage()">Send</button>
+</div>
+<script>
+const log=document.getElementById('log');
+const input=document.getElementById('message');
+
+function add(text,type){
+ const div=document.createElement('div');
+ div.className='msg '+type;
+ div.textContent=text;
+ log.appendChild(div);
+ log.scrollTop=log.scrollHeight;
+}
+
+async function sendMessage(){
+ const message=input.value.trim();
+ if(!message)return;
+ input.value='';
+ add(message,'user');
+ add('Thinking...','ai');
+ const thinking=log.lastChild;
+
+ try{
+  const response=await fetch('/chat',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({message})
+  });
+  const data=await response.json();
+  thinking.textContent=data.reply||'No response received.';
+ }catch(error){
+  thinking.textContent='Connection error. Please try again.';
+ }
+ log.scrollTop=log.scrollHeight;
+}
+
+input.addEventListener('keydown',e=>{
+ if(e.key==='Enter')sendMessage();
+});
+</script>
+</body>
+</html>
